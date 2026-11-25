@@ -4,11 +4,16 @@
     <ProjectReference Include="..\..\src\DocSummarizer.Infrastructure\DocSummarizer.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <UserSecretsId>91339244-e833-4a31-9086-e538e9ff34b7</UserSecretsId>
   </PropertyGroup>
 
 </Project>
