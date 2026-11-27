@@ -1,7 +1,10 @@
 ﻿using System.ClientModel;
+using DocSummarizer.Core.Documents;
 using DocSummarizer.Core.Summarization;
+using DocSummarizer.Infrastructure.Documents;
 using DocSummarizer.Infrastructure.Llm;
 using DocSummarizer.Infrastructure.Persistence;
+using DocSummarizer.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
@@ -17,6 +20,7 @@ public static class DependencyInjection
     {
         services.AddLlm(configuration);
         services.AddPersistence(configuration);
+        services.AddDocuments(configuration);
         return services;
     }
 
@@ -58,6 +62,17 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
+        return services;
+    }
+
+    /// <summary>Upload, storage and text extraction.</summary>
+    public static IServiceCollection AddDocuments(this IServiceCollection services, IConfiguration configuration)
+    {
+        var storageOptions = configuration.GetSection(StorageOptions.SectionName).Get<StorageOptions>() ?? new StorageOptions();
+        services.AddSingleton(storageOptions);
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddSingleton<ITextExtractor, PdfPigTextExtractor>();
+        services.AddScoped<IDocumentService, DocumentService>();
         return services;
     }
 }
