@@ -7,7 +7,7 @@ using Microsoft.Extensions.Hosting;
 // 1. Load settings: appsettings.json (endpoint, model) + user-secrets (API key).
 var builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddUserSecrets<Program>();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddLlm(builder.Configuration);
 using var host = builder.Build();
 
 // 2. Read the document. Pass a path, or it uses the sample file.

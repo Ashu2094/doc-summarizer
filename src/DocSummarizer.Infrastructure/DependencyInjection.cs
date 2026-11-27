@@ -1,6 +1,8 @@
 ﻿using System.ClientModel;
 using DocSummarizer.Core.Summarization;
 using DocSummarizer.Infrastructure.Llm;
+using DocSummarizer.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,11 +12,16 @@ namespace DocSummarizer.Infrastructure;
 
 public static class DependencyInjection
 {
-    /// <summary>
-    /// Registers the AI services. Both the Playground and the Api call this,
-    /// so they are wired up the same way.
-    /// </summary>
+    /// <summary>Everything the Api needs: the LLM and the database.</summary>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddLlm(configuration);
+        services.AddPersistence(configuration);
+        return services;
+    }
+
+    /// <summary>The LLM only. The Playground uses just this, so it doesn't need a database.</summary>
+    public static IServiceCollection AddLlm(this IServiceCollection services, IConfiguration configuration)
     {
         var options = configuration.GetSection(LlmOptions.SectionName).Get<LlmOptions>()
             ?? throw new InvalidOperationException("The 'Llm' section is missing from configuration.");
@@ -29,36 +36,27 @@ public static class DependencyInjection
 
         // Gemini (and Groq) speak the same API shape as OpenAI, so we reuse the
         // OpenAI client and just point it at a different endpoint.
-        // Step 1: Create credentials
-        //var credential = new ApiKeyCredential(options.ApiKey);
-
-        //// Step 2: Configure the API endpoint
-        //var clientOptions = new OpenAIClientOptions
-        //{
-        //    Endpoint = new Uri(options.Endpoint)
-        //};
-
-        //// Step 3: Create the OpenAI SDK client
-        //var openAIClient = new OpenAIClient(
-        //    credential,
-        //    clientOptions
-        //);
-
-        //// Step 4: Select the AI model
-        //var chatClient = openAIClient.GetChatClient(options.Model);
-
-        //// Step 5: Adapt it to Microsoft's common interface
-        //IChatClient aiClient = chatClient.AsIChatClient();
-
         services.AddChatClient(_ =>
-    new OpenAIClient(
-            new ApiKeyCredential(options.ApiKey),
-            new OpenAIClientOptions { Endpoint = new Uri(options.Endpoint) })
-        .GetChatClient(options.Model)
-        .AsIChatClient());
-
+            new OpenAIClient(
+                    new ApiKeyCredential(options.ApiKey),
+                    new OpenAIClientOptions { Endpoint = new Uri(options.Endpoint) })
+                .GetChatClient(options.Model)
+                .AsIChatClient());
 
         services.AddTransient<ISummarizer, LlmSummarizer>();
+
+        return services;
+    }
+
+    /// <summary>SQL Server through EF Core.</summary>
+    public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
+    {
+        string connectionString = configuration.GetConnectionString("Default")
+            ?? throw new InvalidOperationException(
+                "ConnectionStrings:Default is not set. Run: dotnet user-secrets set \"ConnectionStrings:Default\" \"<connection string>\"");
+
+        services.AddDbContext<AppDbContext>(options =>
+            options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
         return services;
     }

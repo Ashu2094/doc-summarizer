@@ -1,23 +1,26 @@
+using DocSummarizer.Infrastructure;
+using DocSummarizer.Infrastructure.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
 app.MapControllers();
+
+// Quick check that the Api can reach SQL Server: open https://localhost:<port>/health/db
+app.MapGet("/health/db", async (AppDbContext db) =>
+    await db.Database.CanConnectAsync()
+        ? Results.Ok("Database connection OK")
+        : Results.Problem("Cannot connect to the database"));
 
 app.Run();
