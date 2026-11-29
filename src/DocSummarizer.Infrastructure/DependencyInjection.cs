@@ -84,6 +84,7 @@ public static class DependencyInjection
     {
         services.AddTransient<IAiOutputGenerator, LlmOutputGenerator>();
         services.AddScoped<IDocumentProcessor, DocumentProcessor>();
+        services.AddScoped<IAiOutputReviewService, AiOutputReviewService>();
         return services;
     }
 }
