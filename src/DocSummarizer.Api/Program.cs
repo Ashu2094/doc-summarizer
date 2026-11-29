@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using DocSummarizer.Api.BackgroundJobs;
 using DocSummarizer.Infrastructure;
 using DocSummarizer.Infrastructure.Persistence;
@@ -11,6 +12,16 @@ builder.Services.AddOpenApi();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHostedService<DocumentProcessingWorker>();
 
+// Every question costs tokens, so limit how fast one caller can ask: 10 questions per minute.
+// (Per IP address for now; per signed-in user once sign-in exists.)
+builder.Services.AddRateLimiter(limiter =>
+{
+    limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    limiter.AddPolicy("ask", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -19,6 +30,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRateLimiter();
 app.MapControllers();
 
 // Quick check that the Api can reach SQL Server: open https://localhost:<port>/health/db

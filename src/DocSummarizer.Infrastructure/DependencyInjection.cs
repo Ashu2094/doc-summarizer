@@ -1,17 +1,19 @@
-﻿using System.ClientModel;
-using DocSummarizer.Core.AiOutputs;
+﻿using DocSummarizer.Core.AiOutputs;
 using DocSummarizer.Core.Documents;
-using DocSummarizer.Infrastructure.AiOutputs;
+using DocSummarizer.Core.QuestionAnswering;
 using DocSummarizer.Core.Summarization;
+using DocSummarizer.Infrastructure.AiOutputs;
 using DocSummarizer.Infrastructure.Documents;
 using DocSummarizer.Infrastructure.Llm;
 using DocSummarizer.Infrastructure.Persistence;
+using DocSummarizer.Infrastructure.QuestionAnswering;
 using DocSummarizer.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OpenAI;
+using System.ClientModel;
 
 namespace DocSummarizer.Infrastructure;
 
@@ -85,6 +87,7 @@ public static class DependencyInjection
         services.AddTransient<IAiOutputGenerator, LlmOutputGenerator>();
         services.AddScoped<IDocumentProcessor, DocumentProcessor>();
         services.AddScoped<IAiOutputReviewService, AiOutputReviewService>();
+        services.AddScoped<IQuestionAnsweringService, QuestionAnsweringService>();
         return services;
     }
 }

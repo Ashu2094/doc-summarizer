@@ -1,4 +1,4 @@
-﻿using System.Text;
+﻿
 using System.Text.Json;
 using DocSummarizer.Core.AiOutputs;
 using DocSummarizer.Core.Documents;
@@ -34,7 +34,7 @@ public sealed class LlmOutputGenerator(IChatClient chatClient, LlmOptions option
         List<ChatMessage> messages =
         [
             new(ChatRole.System, systemPrompt),
-            new(ChatRole.User, FormatDocument(pages)),
+            new(ChatRole.User, DocumentText.Format(pages)),
         ];
 
         // Low temperature = less creative, more consistent. Right for facts, wrong for poems.
@@ -54,16 +54,5 @@ public sealed class LlmOutputGenerator(IChatClient chatClient, LlmOptions option
             response.Usage?.OutputTokenCount);
     }
 
-    /// <summary>Puts a [Page N] marker before each page, so the model can cite pages.</summary>
-    private static string FormatDocument(IReadOnlyList<PageText> pages)
-    {
-        var text = new StringBuilder();
-        foreach (var page in pages)
-        {
-            text.Append("[Page ").Append(page.PageNumber).AppendLine("]");
-            text.AppendLine(page.Text);
-            text.AppendLine();
-        }
-        return text.ToString();
-    }
+    
 }
