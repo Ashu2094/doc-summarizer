@@ -24,4 +24,5 @@ public sealed record DocumentDetailsDto(
     string Status,
     string UploadedBy,
     DateTimeOffset UploadedAt,
-    int PageCount);
+    int PageCount
+);

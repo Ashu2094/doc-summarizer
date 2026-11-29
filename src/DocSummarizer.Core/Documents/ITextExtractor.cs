@@ -6,4 +6,8 @@ public interface ITextExtractor
     IReadOnlyList<PageText> ExtractPages(Stream file);
 }
 
-public sealed record PageText(int PageNumber, string Text);
+public sealed record PageText
+(
+    int PageNumber, 
+    string Text
+);

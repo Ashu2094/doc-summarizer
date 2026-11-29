@@ -1,6 +1,7 @@
 ﻿using DocSummarizer.Core.Documents;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DocSummarizer.Infrastructure.Documents;
 
@@ -24,6 +25,7 @@ public sealed class PdfPigTextExtractor : ITextExtractor
         }
 
         using var _ = pdf;
+        //using var ensures pdf.Dispose() is called automatically when the method exits, including when an exception occurs during extraction.
 
         var pages = new List<PageText>();
         foreach (var page in pdf.GetPages())
