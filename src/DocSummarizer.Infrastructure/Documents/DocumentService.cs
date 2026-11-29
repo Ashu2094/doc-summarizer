@@ -71,7 +71,7 @@ public sealed class DocumentService(
             .Where(d => d.Id == id)
             .Select(d => new DocumentDetailsDto(
                 d.Id, d.Title, d.DocumentType, d.FileName, d.Status.ToString(),
-                d.UploadedBy, d.UploadedAt, d.Pages.Count))
+                d.UploadedBy, d.UploadedAt, d.Pages.Count, d.Error))
             .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<string?> GetPageTextAsync(Guid id, int pageNumber, CancellationToken cancellationToken = default) =>
@@ -79,4 +79,36 @@ public sealed class DocumentService(
             .Where(p => p.DocumentId == id && p.PageNumber == pageNumber)
             .Select(p => p.Text)
             .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<AiOutputDto>?> GetOutputsAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        if (!await db.Documents.AnyAsync(d => d.Id == id, cancellationToken))
+            return null;
+
+        return await db.AiOutputs
+            .Where(o => o.DocumentId == id)
+            .OrderByDescending(o => o.CreatedAt)
+            .Select(o => new AiOutputDto(
+                o.Id, o.Kind.ToString(), o.Status.ToString(), o.Model, o.PromptVersion,
+                o.InputTokens, o.OutputTokens, o.CreatedAt, o.ContentJson))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> RequestProcessingAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var document = await db.Documents.FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
+        if (document is null)
+            return false;
+
+        // Throw away old drafts; approved outputs stay visible to dealers until new ones are approved.
+        await db.AiOutputs
+            .Where(o => o.DocumentId == id && o.Status == AiOutputStatus.Draft)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        // Status Uploaded puts it back in the queue; the background worker picks it up.
+        document.Status = DocumentStatus.Uploaded;
+        document.Error = null;
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
 }

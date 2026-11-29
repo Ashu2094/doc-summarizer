@@ -1,3 +1,4 @@
+using DocSummarizer.Api.BackgroundJobs;
 using DocSummarizer.Infrastructure;
 using DocSummarizer.Infrastructure.Persistence;
 
@@ -6,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddHostedService<DocumentProcessingWorker>();
 
 var app = builder.Build();
 

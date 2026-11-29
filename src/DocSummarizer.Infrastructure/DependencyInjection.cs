@@ -1,5 +1,7 @@
 ﻿using System.ClientModel;
+using DocSummarizer.Core.AiOutputs;
 using DocSummarizer.Core.Documents;
+using DocSummarizer.Infrastructure.AiOutputs;
 using DocSummarizer.Core.Summarization;
 using DocSummarizer.Infrastructure.Documents;
 using DocSummarizer.Infrastructure.Llm;
@@ -21,6 +23,7 @@ public static class DependencyInjection
         services.AddLlm(configuration);
         services.AddPersistence(configuration);
         services.AddDocuments(configuration);
+        services.AddAiOutputs();
         return services;
     }
 
@@ -73,6 +76,14 @@ public static class DependencyInjection
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<ITextExtractor, PdfPigTextExtractor>();
         services.AddScoped<IDocumentService, DocumentService>();
+        return services;
+    }
+
+    /// <summary>Generating the summary, FAQ and key dates (needs AddLlm and AddPersistence).</summary>
+    public static IServiceCollection AddAiOutputs(this IServiceCollection services)
+    {
+        services.AddTransient<IAiOutputGenerator, LlmOutputGenerator>();
+        services.AddScoped<IDocumentProcessor, DocumentProcessor>();
         return services;
     }
 }

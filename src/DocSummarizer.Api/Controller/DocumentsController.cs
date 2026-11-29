@@ -1,4 +1,5 @@
-﻿using DocSummarizer.Core.Documents;
+﻿using System.Text.Json;
+using DocSummarizer.Core.Documents;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DocSummarizer.Api.Controllers;
@@ -11,7 +12,7 @@ public sealed class DocumentsController(IDocumentService documents) : Controller
 
     /// <summary>Upload a PDF. Saves the file, extracts the text of each page and stores it.</summary>
     [HttpPost]
-    [RequestSizeLimit(MaxFileBytes)]//Limits the HTTP request body size for this endpoint.
+    [RequestSizeLimit(MaxFileBytes)]
     public async Task<IActionResult> Upload(
         IFormFile file,
         [FromForm] string title,
@@ -63,4 +64,34 @@ public sealed class DocumentsController(IDocumentService documents) : Controller
         string? text = await documents.GetPageTextAsync(id, pageNumber, cancellationToken);
         return text is null ? NotFound() : Ok(new { pageNumber, text });
     }
+
+    /// <summary>The AI outputs (summary, FAQ, key dates) for a document, including drafts.</summary>
+    [HttpGet("{id:guid}/outputs")]
+    public async Task<IActionResult> GetOutputs(Guid id, CancellationToken cancellationToken)
+    {
+        var outputs = await documents.GetOutputsAsync(id, cancellationToken);
+        if (outputs is null)
+            return NotFound();
+
+        // Send the stored JSON as real JSON, not as a string with escaped quotes.
+        return Ok(outputs.Select(o => new
+        {
+            o.Id,
+            o.Kind,
+            o.Status,
+            o.Model,
+            o.PromptVersion,
+            o.InputTokens,
+            o.OutputTokens,
+            o.CreatedAt,
+            Content = JsonDocument.Parse(o.ContentJson).RootElement,
+        }));
+    }
+
+    /// <summary>Run the AI processing again, for example after a failure or a prompt change.</summary>
+    [HttpPost("{id:guid}/process")]
+    public async Task<IActionResult> Process(Guid id, CancellationToken cancellationToken) =>
+        await documents.RequestProcessingAsync(id, cancellationToken)
+            ? Accepted() // 202: queued, the background worker does the work
+            : NotFound();
 }
