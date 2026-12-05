@@ -32,7 +32,7 @@ public sealed class PdfPigTextExtractor : ITextExtractor
         {
             // ContentOrderTextExtractor keeps reading order and line breaks,
             // which gives the LLM cleaner text than page.Text.
-            string text = ContentOrderTextExtractor.GetText(page);
+            string text = ContentOrderTextExtractor.GetText(page);//extracts text in reading order.
             pages.Add(new PageText(page.Number, text.Trim()));
         }
 

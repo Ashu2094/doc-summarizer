@@ -1,4 +1,5 @@
 ﻿using DocSummarizer.Core.Documents;
+using System.Xml;
 
 namespace DocSummarizer.Infrastructure.Storage;
 
@@ -20,6 +21,7 @@ public sealed class LocalFileStorage(StorageOptions options) : IFileStorage
 
         // Never use the uploaded name as the file name on disk: it could contain "..\" or clash.
         string storedName = $"{Guid.NewGuid():N}{Path.GetExtension(fileName).ToLowerInvariant()}";
+        //:N => This formatting removes the hyphens:
         string fullPath = Path.Combine(root, storedName);
 
         await using var target = File.Create(fullPath);

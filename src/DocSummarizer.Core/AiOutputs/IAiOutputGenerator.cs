@@ -19,4 +19,5 @@ public sealed record GeneratedOutput(
     string Model,
     string PromptVersion,
     long? InputTokens,
-    long? OutputTokens);
+    long? OutputTokens
+);

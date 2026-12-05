@@ -1,5 +1,8 @@
 name: doc-summarizer
 
+# One command starts everything:  docker compose up -d --build
+# Then open http://localhost:8080
+
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2025-latest
@@ -9,7 +12,7 @@ services:
       MSSQL_PID: "Developer"
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in the .env file}
     ports:
-      - "1433:1433"
+      - "1433:1433"   # so you can still connect from Windows (SSMS, dotnet ef, dotnet run)
     volumes:
       - sqlserver-data:/var/opt/mssql
     healthcheck:
@@ -20,5 +23,44 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  # Applies database migrations once SQL Server is ready, then exits.
+  migrate:
+    build:
+      context: .
+      dockerfile: src/DocSummarizer.Api/Dockerfile
+      target: migrate
+    environment:
+      ConnectionStrings__Default: &db "Server=sqlserver,1433;Database=DocSummarizer;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Llm__ApiKey: "not-needed-for-migrations"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: src/DocSummarizer.Api/Dockerfile
+      target: api
+    environment:
+      ConnectionStrings__Default: *db
+      Llm__ApiKey: ${LLM_API_KEY:?Set LLM_API_KEY in the .env file}
+    volumes:
+      - uploads:/app/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    # No ports published: only the web container talks to the API.
+
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
 volumes:
   sqlserver-data:
+  uploads:

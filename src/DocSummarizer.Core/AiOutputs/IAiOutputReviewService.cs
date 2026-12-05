@@ -8,13 +8,13 @@ namespace DocSummarizer.Core.AiOutputs;
 /// </summary>
 public interface IAiOutputReviewService
 {
-    /// <summary>Edit the latest draft and/or approve it. See ReviewResult for what happened.</summary>
+    /// <summary>Edit and/or approve an AI-generated draft. See ReviewResult for what happened.</summary>
     Task<ReviewResult> ReviewAsync(Guid documentId, AiOutputKind kind, ReviewRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Reject the latest draft of this kind.</summary>
     Task<ReviewResult> RejectAsync(Guid documentId, AiOutputKind kind, string reviewedBy, CancellationToken cancellationToken = default);
 
-    /// <summary>The approved summary, FAQ and key dates for dealers. Null if the document doesn't exist.</summary>
+    /// <summary>Retrieve approved AI content for dealers</summary>
     Task<DealerAiView?> GetApprovedAsync(Guid documentId, CancellationToken cancellationToken = default);
 }
 

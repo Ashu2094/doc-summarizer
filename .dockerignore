@@ -1,0 +1,12 @@
+# Keep the build context small and never send secrets or local data into an image.
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/App_Data
+.env
+.git
+.vs
+.vscode
+*.user
+samples

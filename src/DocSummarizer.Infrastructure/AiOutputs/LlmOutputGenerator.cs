@@ -44,6 +44,7 @@ public sealed class LlmOutputGenerator(IChatClient chatClient, LlmOptions option
 
         // .Result parses the JSON. It throws if the model returned something that doesn't fit T.
         T content = response.Result;
+        //T => SummaryContent or FaqContent or KeyDatesContent depending on the kind.
 
         return new GeneratedOutput(
             kind,
@@ -56,3 +57,9 @@ public sealed class LlmOutputGenerator(IChatClient chatClient, LlmOptions option
 
     
 }
+
+
+
+
+
+

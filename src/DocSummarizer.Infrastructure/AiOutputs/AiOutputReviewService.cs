@@ -147,6 +147,21 @@ public sealed class AiOutputReviewService(AppDbContext db) : IAiOutputReviewServ
             : anyApproved ? DocumentStatus.Published
             : DocumentStatus.InReview;
 
+        //DocumentStatus newStatus;
+
+        //if (anyDraft)
+        //{
+        //    newStatus = DocumentStatus.InReview;
+        //}
+        //else if (anyApproved)
+        //{
+        //    newStatus = DocumentStatus.Published;
+        //}
+        //else
+        //{
+        //    newStatus = DocumentStatus.InReview;
+        //}
+
         await db.Documents
             .Where(d => d.Id == documentId)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, newStatus), cancellationToken);

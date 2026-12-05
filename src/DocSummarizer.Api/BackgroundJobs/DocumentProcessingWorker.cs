@@ -1,4 +1,5 @@
 ﻿using DocSummarizer.Core.AiOutputs;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace DocSummarizer.Api.BackgroundJobs;
 
@@ -36,3 +37,9 @@ public sealed class DocumentProcessingWorker(
         while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 }
+
+//BackgroundService is a built-in ASP.NET Core class used to create long-running background tasks.
+
+//By inheriting from it, our class becomes a background service managed by the.NET hosting system.
+
+//It starts when the application starts and stops when the application shuts down.

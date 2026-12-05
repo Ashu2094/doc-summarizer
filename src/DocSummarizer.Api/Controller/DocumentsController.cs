@@ -1,6 +1,7 @@
-﻿using System.Text.Json;
-using DocSummarizer.Core.Documents;
+﻿using DocSummarizer.Core.Documents;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace DocSummarizer.Api.Controllers;
 
@@ -19,6 +20,17 @@ public sealed class DocumentsController(IDocumentService documents) : Controller
         [FromForm] string documentType,
         CancellationToken cancellationToken)
     {
+
+        //What is IFormFile ?
+        //It is an ASP.NET Core interface representing an uploaded file.
+        //It gives you access to information and operations such as:
+        //file.FileName
+        //file.Length
+        //file.ContentType
+        //file.OpenReadStream()
+
+        //What is [FromForm] ?
+        //It tells ASP.NET Core to get the parameter value from the submitted form data.
         if (file.Length == 0)
             return BadRequest("The file is empty.");
 
@@ -43,6 +55,8 @@ public sealed class DocumentsController(IDocumentService documents) : Controller
         if (result.AlreadyExisted)
             return Ok(result); // 200: nothing new created
 
+        //nameof(Get) => Returns the name of the Get method as a string:
+        //It tells ASP.NET Core which action should be used to generate the URL for the newly created resource.
         return CreatedAtAction(nameof(Get), new { id = result.DocumentId }, result); // 201
     }
 

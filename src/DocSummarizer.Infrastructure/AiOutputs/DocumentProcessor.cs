@@ -11,10 +11,7 @@ namespace DocSummarizer.Infrastructure.AiOutputs;
 /// FAQ and key dates, and saves them as drafts for an admin to review.
 /// The Documents table is the queue: Status = Uploaded means "waiting".
 /// </summary>
-public sealed class DocumentProcessor(
-    AppDbContext db,
-    IAiOutputGenerator generator,
-    ILogger<DocumentProcessor> logger) : IDocumentProcessor
+public sealed class DocumentProcessor(AppDbContext db,IAiOutputGenerator generator,ILogger<DocumentProcessor> logger) : IDocumentProcessor
 {
     private static readonly AiOutputKind[] KindsToGenerate =
         [AiOutputKind.Summary, AiOutputKind.Faq, AiOutputKind.KeyDates];

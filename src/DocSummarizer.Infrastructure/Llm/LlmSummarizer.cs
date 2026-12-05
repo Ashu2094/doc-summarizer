@@ -31,6 +31,7 @@ public sealed class LlmSummarizer(IChatClient chatClient, LlmOptions options) : 
             Text: response.Text,
             Model: options.Model,
             InputTokens: response.Usage?.InputTokenCount,
-            OutputTokens: response.Usage?.OutputTokenCount);
+            OutputTokens: response.Usage?.OutputTokenCount
+        );
     }
 }
